@@ -1,0 +1,27 @@
+{
+ "product": "returnby",
+ "generated_by": "eval/returnby/run_tests.py",
+ "command": "python3 -m unittest discover -s tests -p 'test_returnby_*.py'",
+ "ran": 82,
+ "failures": 0,
+ "errors": 0,
+ "skipped": 3,
+ "ok": true,
+ "files": [
+  "test_returnby_engine.py",
+  "test_returnby_eval.py",
+  "test_returnby_fixes.py",
+  "test_returnby_outage.py",
+  "test_returnby_service.py"
+ ],
+ "denominator": 82,
+ "measured": {
+  "passed": 79,
+  "ran": 82,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 3
+ },
+ "sample_source": "unit tests in tests/test_returnby_*.py over fictional samples",
+ "simulated_model": "local-sim-model (decisionkit.core.simmodel) where a test calls the product; not a real model"
+}

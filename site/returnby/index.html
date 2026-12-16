@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return By</title>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+  textarea { width: 100%; min-height: 170px; font: 14px ui-monospace, Menlo, Consolas, monospace; box-sizing: border-box; }
+  input, select { font: inherit; box-sizing: border-box; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .answers li { margin: 4px 0; }
+  .items { width: 100%; }
+  .items td .quote { margin: 4px 0 0; font-size: 13px; }
+  .items .date { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .readings li, .changes li { margin: 2px 0; font-size: 14px; }
+  .twocol { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .twocol { grid-template-columns: 1fr 1fr; } }
+  .side { display: grid; gap: 8px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .side { grid-template-columns: 1fr 1fr; } }
+  .evaltable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .evaltable td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+  .pre { white-space: pre-wrap; font: 13px ui-monospace, Menlo, Consolas, monospace; background: #fff; border: 1px solid var(--line); padding: 8px; border-radius: 8px; }
+  /* small screens: the item table becomes one card per item */
+  @media (max-width: 640px) {
+    .items thead { display: none; }
+    .items tr { display: block; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; padding: 6px; background: #fff; }
+    .items td { display: block; border: 0; padding: 3px 4px; }
+    .items td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+  }
+</style>
+</head>
+<body>
+<main id="main">
+  <section class="hero">
+    <div class="say">
+      <h1>Can I still return it?</h1>
+      <p class="lead">Paste the order email. See the last day for each item.</p>
+      <div class="btnrow" id="first-sample"><button type="button" data-sample="can-i-return">Check an example order</button></div>
+      <details class="more"><summary>More examples</summary>
+        <div class="btnrow" role="group" aria-label="Sample orders" id="sample-buttons">
+          <button type="button" class="secondary" data-sample="can-i-return">Can I still return my order?</button>
+        </div>
+      </details>
+    </div>
+    <div class="peek" role="img" aria-label="Headphones can go back for 15 days, running shoes for 30 days, and the wool coat is final sale">
+      <ul class="left"><li><span>Headphones</span><b>15 days</b></li><li><span>Running shoes</span><b>30 days</b></li><li class="no"><span>Wool coat</span><b>Final sale</b></li></ul>
+    </div>
+  </section>
+
+  <div id="out" aria-live="polite"></div>
+
+  <section class="panel" aria-labelledby="import-h">
+    <h2 id="import-h">Your order</h2>
+    <form id="import-form" novalidate>
+      <label for="text">Order email or receipt text</label>
+      <textarea id="text" name="text" placeholder="Paste the order or delivery email here"></textarea>
+      <label for="file">Or attach a file (.eml, .txt, or a screenshot .png)</label>
+      <input type="file" id="file" name="file" accept=".eml,.txt,.png,message/rfc822,text/plain,image/png">
+      <p class="muted small" id="file-note"></p>
+      <details class="more"><summary>Membership or a seller's own terms</summary>
+      <div class="twocol">
+        <div>
+          <label for="membership">Store membership (optional)</label>
+          <input type="text" id="membership" name="membership" placeholder="For example: Cobalt Club">
+        </div>
+        <div>
+          <label for="note">Seller's return note for this order (optional)</label>
+          <input type="text" id="note" name="note" placeholder="Paste a marketplace seller's return terms">
+        </div>
+      </div>
+      </details>
+      <div class="btnrow">
+        <button type="submit" id="go">Check return dates</button>
+        <button type="button" class="secondary" id="clear">Clear</button>
+      </div>
+      <p class="muted small">Your draft stays in this browser if the service cannot be reached.</p>
+    </form>
+  </section>
+
+
+  <details class="panel">
+    <summary id="batch-h">Several orders at once</summary>
+    <p class="small">Attach several .eml or .txt files, or paste several emails separated by a line with three dashes (<code>---</code>).
+      Up to 20 orders; each one is saved as its own order with its own reminders. Needs sign-in.</p>
+    <label for="batch-files">Order files (.eml, .txt)</label>
+    <input type="file" id="batch-files" multiple accept=".eml,.txt,message/rfc822,text/plain">
+    <label for="batch-text">Or paste several emails</label>
+    <textarea id="batch-text" style="min-height:110px" placeholder="First email&#10;---&#10;Second email"></textarea>
+    <p><label for="batch-remind" style="display:inline"><input type="checkbox" id="batch-remind"> Turn reminders on for these orders</label></p>
+    <div class="btnrow"><button type="button" id="batch-go">Import all</button></div>
+    <div id="batch-out" aria-live="polite"></div>
+  </details>
+  <details class="panel proof">
+    <summary id="eval-h">How well it works</summary>
+    <div id="evalbox"><p class="muted small">Loading the evaluation numbers...</p></div>
+  </details>
+  <details class="panel limits">
+    <summary>What it does and does not do</summary>
+    <p><strong>Nothing is submitted for you.</strong> Return By only reads and reminds. Each date says how
+    sure it is in words: <em>Deadline from the policy text</em>, <em>Conservative reminder, not a confirmed deadline</em>, or
+    <em>To confirm</em>. Stores in the samples are fictional. Result proposals come from a <span class="sim">simulated model</span> and are
+    checked by the program; screenshots are read by <span class="sim">simulated text recognition</span>.</p>
+  </details>
+</main>
+<script src="/assets/app.js"></script>
+<script src="/returnby/returnby.js"></script>
+</body>
+</html>
